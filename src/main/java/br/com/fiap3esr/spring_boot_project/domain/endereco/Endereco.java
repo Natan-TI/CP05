@@ -1,5 +1,6 @@
 package br.com.fiap3esr.spring_boot_project.domain.endereco;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,7 +16,10 @@ public class Endereco {
     private String complemento;
     private String bairro;
     private String cidade;
+    
+    @Column(name = "uf", columnDefinition = "CHAR(2)")
     private String uf;
+
     private String cep;
 
     public Endereco(DadosEndereco dados) {

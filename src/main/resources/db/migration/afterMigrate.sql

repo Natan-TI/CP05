@@ -1,0 +1,7 @@
+INSERT INTO usuarios (nome, email, senha, role, enabled)
+SELECT 'Administrador', 'admin@email.com',
+       '$2a$10$9sVdSfQ0YdNoDjIBKzMuQ.qzRLa8nK99B8Oy2Kbs5tbi7Uu4pFqOm',
+       'ADMIN', 1
+WHERE NOT EXISTS (
+    SELECT 1 FROM usuarios WHERE email = 'admin@email.com'
+);

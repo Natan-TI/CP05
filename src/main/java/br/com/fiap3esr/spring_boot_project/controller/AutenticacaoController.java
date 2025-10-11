@@ -1,35 +1,38 @@
 package br.com.fiap3esr.spring_boot_project.controller;
 
-import br.com.fiap3esr.spring_boot_project.domain.usuario.DadosAutenticacao;
-import br.com.fiap3esr.spring_boot_project.domain.usuario.Usuario;
-import br.com.fiap3esr.spring_boot_project.infra.security.DadosTokenJWT;
-import br.com.fiap3esr.spring_boot_project.infra.security.TokenService;
-import jakarta.validation.Valid;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.com.fiap3esr.spring_boot_project.domain.usuario.LoginRequest;
+import br.com.fiap3esr.spring_boot_project.domain.usuario.TokenResponse;
+import br.com.fiap3esr.spring_boot_project.services.AuthService;
+
 @RestController
-@RequestMapping("/login")
 public class AutenticacaoController {
-
+    
     @Autowired
-    private AuthenticationManager manager;
+    private AuthService auth;
 
-    @Autowired
-    private TokenService tokenService;
-
-    @PostMapping
-    public ResponseEntity efetuarLogin(@RequestBody @Valid DadosAutenticacao dados) {
-        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(dados.login(), dados.senha());
-        Authentication authentication = manager.authenticate(token);
-        String tokenJWT = tokenService.gerarToken((Usuario) authentication.getPrincipal());
-        return ResponseEntity.ok(new DadosTokenJWT(tokenJWT));
+    @PostMapping("/login")
+    public ResponseEntity<TokenResponse> login(@RequestBody LoginRequest body) {
+        String token = auth.login(body.email(), body.senha());
+        return ResponseEntity.ok(new TokenResponse(token));
     }
+    
+    @GetMapping("/whoami")
+    public ResponseEntity<?> whoami() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        return ResponseEntity.ok(Map.of(
+            "user", auth.getName(),
+            "roles", auth.getAuthorities()
+        ));
+    }
+
 }

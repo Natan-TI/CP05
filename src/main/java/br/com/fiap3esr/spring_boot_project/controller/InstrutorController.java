@@ -1,20 +1,35 @@
 package br.com.fiap3esr.spring_boot_project.controller;
 
-import br.com.fiap3esr.spring_boot_project.domain.instrutor.*;
-import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
+import java.net.URI;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.net.URI;
+import br.com.fiap3esr.spring_boot_project.domain.instrutor.DadosAtualizacaoInstrutor;
+import br.com.fiap3esr.spring_boot_project.domain.instrutor.DadosCadastroInstrutor;
+import br.com.fiap3esr.spring_boot_project.domain.instrutor.DadosDetalhamentoInstrutor;
+import br.com.fiap3esr.spring_boot_project.domain.instrutor.DadosListagemInstrutor;
+import br.com.fiap3esr.spring_boot_project.domain.instrutor.Instrutor;
+import br.com.fiap3esr.spring_boot_project.domain.instrutor.InstrutorRepository;
+import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/instrutores")
+@PreAuthorize("hasAnyRole('ADMIN', 'USER')")
 public class InstrutorController {
 
     @Autowired
@@ -41,7 +56,7 @@ public class InstrutorController {
         return ResponseEntity.ok(page);
     }
 
-    @PutMapping
+    @PutMapping("/{id}")
     @Transactional
     public ResponseEntity atualizarInstrutor(@RequestBody @Valid DadosAtualizacaoInstrutor dados) {
         Instrutor instrutor = repository.getReferenceById(dados.id());

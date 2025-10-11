@@ -24,18 +24,35 @@ public class SecurityFilter extends OncePerRequestFilter {
     private UsuarioRepository repository;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        String tokenJWT = recuperarToken(request);
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
 
-        if(tokenJWT != null) {
-            String subject = tokenService.getSubject(tokenJWT);
-            UserDetails usuario = repository.findByLogin(subject);
-            UsernamePasswordAuthenticationToken authetication = new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
-            SecurityContextHolder.getContext().setAuthentication(authetication);
+        String tokenJWT = recuperarToken(request);
+        System.out.println("[SecurityFilter] Header recebido: " + request.getHeader("Authorization"));
+
+        if (tokenJWT != null) {
+            try {
+                String subject = tokenService.getSubject(tokenJWT);
+                System.out.println("[SecurityFilter] Token válido para: " + subject);
+
+                UserDetails usuario = repository.findByEmail(subject)
+                        .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
+
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+
+            } catch (Exception e) {
+                System.out.println("[SecurityFilter] Token inválido: " + e.getMessage());
+            }
+        } else {
+            System.out.println("[SecurityFilter] Nenhum token encontrado no header.");
         }
 
         filterChain.doFilter(request, response);
     }
+
 
     private String recuperarToken(HttpServletRequest request) {
         String authorizationHeader = request.getHeader("Authorization");
